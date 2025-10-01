@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Vue Calendrier Rendez-vous -->
+        <record id="view_rendezvous_calendar" model="ir.ui.view">
+            <field name="name">clinique.rendezvous.calendar</field>
+            <field name="model">clinique.rendezvous</field>
+            <field name="arch" type="xml">
+                <calendar string="Planning des rendez-vous" 
+                         date_start="date_heure" 
+                         color="medecin_id">
+                    <field name="name"/>
+                    <field name="patient_id"/>
+                    <field name="medecin_id"/>
+                    <field name="state"/>
+                </calendar>
+            </field>
+        </record>
+
+        <!-- Vue Kanban Rendez-vous -->
+        <record id="view_rendezvous_kanban" model="ir.ui.view">
+            <field name="name">clinique.rendezvous.kanban</field>
+            <field name="model">clinique.rendezvous</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="state" class="o_kanban_mobile">
+                    <field name="id"/>
+                    <field name="name"/>
+                    <field name="patient_id"/>
+                    <field name="medecin_id"/>
+                    <field name="date_heure"/>
+                    <field name="duree"/>
+                    <field name="type_rendezvous"/>
+                    <field name="priorite"/>
+                    <field name="state"/>
+                    <field name="motif"/>
+                    <field name="color"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click" t-att-class="'border-' + (record.priorite.raw_value == 'urgente' ? 'danger' : 'primary')">
+                                <div class="oe_kanban_content">
+                                    <div class="o_kanban_record_top">
+                                        <div class="o_kanban_record_headings">
+                                            <strong class="o_kanban_record_title">
+                                                <field name="patient_id"/>
+                                            </strong>
+                                            <div class="o_kanban_record_subtitle">
+                                                <field name="name"/> - <field name="type_rendezvous"/>
+                                            </div>
+                                        </div>
+                                        <div class="o_kanban_record_top_right">
+                                            <span t-if="record.priorite.raw_value == 'urgente'" class="badge badge-danger">Urgent</span>
+                                            <span t-if="record.priorite.raw_value == 'elevee'" class="badge badge-warning">Élevée</span>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <i class="fa fa-user-md"/> <field name="medecin_id"/>
+                                            </div>
+                                            <div class="col-6">
+                                                <i class="fa fa-clock-o"/> <field name="duree"/> min
+                                            </div>
+                                        </div>
+                                        <div class="row mt-2">
+                                            <div class="col-12">
+                                                <i class="fa fa-calendar"/> <field name="date_heure" widget="datetime"/>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-1" t-if="record.motif.raw_value">
+                                            <div class="col-12">
+                                                <small class="text-muted">
+                                                    <field name="motif"/>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_bottom">
+                                        <div class="oe_kanban_bottom_left">
+                                            <button name="action_confirmer" type="object" class="btn btn-sm btn-success" 
+                                                    t-if="record.state.raw_value == 'planifie'">
+                                                Confirmer
+                                            </button>
+                                            <button name="action_commencer" type="object" class="btn btn-sm btn-primary" 
+                                                    t-if="record.state.raw_value == 'confirme'">
+                                                Commencer
+                                            </button>
+                                            <button name="action_terminer" type="object" class="btn btn-sm btn-success" 
+                                                    t-if="record.state.raw_value == 'en_cours'">
+                                                Terminer
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Vue Liste Rendez-vous -->
+        <record id="view_rendezvous_tree" model="ir.ui.view">
+            <field name="name">clinique.rendezvous.tree</field>
+            <field name="model">clinique.rendezvous</field>
+            <field name="arch" type="xml">
+                <list decoration-info="state=='planifie'" 
+                      decoration-success="state=='confirme'" 
+                      decoration-warning="state=='en_cours'"
+                      decoration-muted="state=='annule'"
+                      decoration-danger="priorite=='urgente'">
+                    <field name="name"/>
+                    <field name="date_heure"/>
+                    <field name="patient_id"/>
+                    <field name="medecin_id"/>
+                    <field name="type_rendezvous"/>
+                    <field name="duree"/>
+                    <field name="priorite" widget="badge" 
+                           decoration-danger="priorite=='urgente'"
+                           decoration-warning="priorite=='elevee'"
+                           decoration-success="priorite=='normale'"
+                           decoration-muted="priorite=='faible'"/>
+                    <field name="state" widget="badge" 
+                           decoration-info="state=='planifie'"
+                           decoration-success="state=='confirme'"
+                           decoration-warning="state=='en_cours'"
+                           decoration-primary="state=='termine'"
+                           decoration-muted="state=='annule'"
+                           decoration-danger="state=='non_presente'"/>
+                    <field name="confirme_par_patient" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Vue Formulaire Rendez-vous -->
+        <record id="view_rendezvous_form" model="ir.ui.view">
+            <field name="name">clinique.rendezvous.form</field>
+            <field name="model">clinique.rendezvous</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_confirmer" type="object" string="Confirmer" class="btn-primary" 
+                                invisible="state != 'planifie'"/>
+                        <button name="action_commencer" type="object" string="Commencer" class="btn-success" 
+                                invisible="state not in ['planifie','confirme']"/>
+                        <button name="action_terminer" type="object" string="Terminer" class="btn-success" 
+                                invisible="state != 'en_cours'"/>
+                        <button name="action_reporter" type="object" string="Reporter" class="btn-warning" 
+                                invisible="state not in ['planifie','confirme']"/>
+                        <button name="action_annuler" type="object" string="Annuler" class="btn-secondary" 
+                                invisible="state not in ['planifie','confirme','en_cours']"/>
+                        <button name="action_marquer_non_presente" type="object" string="Non présenté" class="btn-danger" 
+                                invisible="state not in ['planifie','confirme']"/>
+                        
+                        <field name="state" widget="statusbar" statusbar_visible="planifie,confirme,en_cours,termine"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_consultation" type="object" class="oe_stat_button" icon="fa-stethoscope"
+                                    invisible="consultation_id == False">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_text">Consultation</span>
+                                </div>
+                            </button>
+                        </div>
+                        
+                        <div class="oe_title">
+                            <label for="name" class="oe_edit_only"/>
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+
+                        <group>
+                            <group string="Participants">
+                                <field name="patient_id" required="1" 
+                                       options="{'no_create': False, 'no_create_edit': True}"/>
+                                <field name="medecin_id" required="1"
+                                       options="{'no_create': False, 'no_create_edit': True}"/>
+                            </group>
+                            <group string="Planification">
+                                <field name="date_heure" required="1"/>
+                                <field name="duree" required="1"/>
+                                <field name="date_heure_fin" readonly="1"/>
+                                <field name="type_rendezvous" required="1"/>
+                                <field name="priorite"/>
+                            </group>
+                        </group>
+
+                        <group string="Motif et instructions">
+                            <field name="motif" required="1" nolabel="1" placeholder="Motif du rendez-vous..."/>
+                            <field name="instructions_patient" nolabel="1" placeholder="Instructions pour le patient..."/>
+                        </group>
+
+                        <notebook>
+                            <page string="Informations" name="informations">
+                                <group>
+                                    <group string="Confirmation">
+                                        <field name="confirme_par_patient"/>
+                                        <field name="date_confirmation" readonly="1"/>
+                                        <field name="telephone_confirmation" readonly="1"/>
+                                        <field name="rappel_envoye"/>
+                                    </group>
+                                    <group string="Création">
+                                        <field name="date_creation" readonly="1"/>
+                                        <field name="created_by" readonly="1"/>
+                                    </group>
+                                </group>
+                                
+                                <group string="Notes">
+                                    <field name="notes" nolabel="1" placeholder="Notes particulières..."/>
+                                </group>
+                            </page>
+
+                            <page string="Annulation/Report" name="annulation" 
+                                  invisible="state not in ['annule', 'reporte']">
+                                <group>
+                                    <field name="motif_annulation"/>
+                                    <field name="date_annulation" readonly="1"/>
+                                    <field name="nouveau_rendezvous_id" readonly="1"/>
+                                    <field name="ancien_rendezvous_id" readonly="1"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue Recherche Rendez-vous -->
+        <record id="view_rendezvous_search" model="ir.ui.view">
+            <field name="name">clinique.rendezvous.search</field>
+            <field name="model">clinique.rendezvous</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="patient_id"/>
+                    <field name="medecin_id"/>
+                    <field name="motif"/>
+                    
+                    <filter string="Aujourd'hui" name="aujourd_hui" 
+                            domain="[('date_heure', '>=', context_today().strftime('%Y-%m-%d 00:00:00')), ('date_heure', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                    <filter string="Cette semaine" name="cette_semaine" 
+                            domain="[('date_heure', '>=', (context_today() + relativedelta(weeks=-1, day=1, weekday=0)).strftime('%Y-%m-%d 00:00:00')), ('date_heure', '&lt;=', (context_today() + relativedelta(weekday=6)).strftime('%Y-%m-%d 23:59:59'))]"/>
+                    <filter string="Ce mois" name="ce_mois" 
+                            domain="[('date_heure', '>=', context_today().strftime('%Y-%m-01 00:00:00')), ('date_heure', '&lt;=', (context_today() + relativedelta(months=1, day=1, days=-1)).strftime('%Y-%m-%d 23:59:59'))]"/>
+                    
+                    <separator/>
+                    <filter string="Planifiés" name="planifies" domain="[('state', '=', 'planifie')]"/>
+                    <filter string="Confirmés" name="confirmes" domain="[('state', '=', 'confirme')]"/>
+                    <filter string="En cours" name="en_cours" domain="[('state', '=', 'en_cours')]"/>
+                    <filter string="Terminés" name="termines" domain="[('state', '=', 'termine')]"/>
+                    
+                    <separator/>
+                    <filter string="Urgents" name="urgents" domain="[('priorite', '=', 'urgente')]"/>
+                    <filter string="Non confirmés" name="non_confirmes" domain="[('confirme_par_patient', '=', False)]"/>
+                    
+                    <group expand="0" string="Grouper par">
+                        <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                        <filter string="Médecin" name="group_medecin" context="{'group_by': 'medecin_id'}"/>
+                        <filter string="Type" name="group_type" context="{'group_by': 'type_rendezvous'}"/>
+                        <filter string="Priorité" name="group_priorite" context="{'group_by': 'priorite'}"/>
+                        <filter string="Date" name="group_date" context="{'group_by': 'date_heure:day'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

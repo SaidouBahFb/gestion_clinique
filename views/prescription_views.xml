@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Vue Kanban Prescription -->
+        <record id="view_prescription_kanban" model="ir.ui.view">
+            <field name="name">clinique.prescription.kanban</field>
+            <field name="model">clinique.prescription</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="state" class="o_kanban_mobile">
+                    <field name="id"/>
+                    <field name="name"/>
+                    <field name="patient_id"/>
+                    <field name="medecin_id"/>
+                    <field name="date_prescription"/>
+                    <field name="type_prescription"/>
+                    <field name="state"/>
+                    <field name="nombre_medicaments"/>
+                    <field name="cout_total_estime"/>
+                    <field name="date_validite"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click">
+                                <div class="oe_kanban_content">
+                                    <div class="o_kanban_record_top">
+                                        <div class="o_kanban_record_headings">
+                                            <strong class="o_kanban_record_title">
+                                                <field name="patient_id"/>
+                                            </strong>
+                                            <div class="o_kanban_record_subtitle">
+                                                <field name="name"/> - <field name="type_prescription"/>
+                                            </div>
+                                        </div>
+                                        <div class="o_kanban_record_top_right">
+                                            <span t-if="record.date_validite.raw_value and record.date_validite.raw_value &lt; new Date()" class="badge badge-danger">Expirée</span>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <i class="fa fa-user-md"/> <field name="medecin_id"/>
+                                            </div>
+                                            <div class="col-6">
+                                                <i class="fa fa-calendar"/> <field name="date_prescription" widget="date"/>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-2">
+                                            <div class="col-6">
+                                                <span class="badge badge-pill badge-info">
+                                                    <i class="fa fa-pills"/> <field name="nombre_medicaments"/> médicaments
+                                                </span>
+                                            </div>
+                                            <div class="col-6" t-if="record.cout_total_estime.raw_value">
+                                                <span class="badge badge-pill badge-success">
+                                                    <field name="cout_total_estime"/> <field name="currency_id"/>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-1" t-if="record.date_validite.raw_value">
+                                            <div class="col-12">
+                                                <small class="text-muted">
+                                                    Valable jusqu'au: <field name="date_validite"/>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_bottom">
+                                        <div class="oe_kanban_bottom_left">
+                                            <button name="action_valider" type="object" class="btn btn-sm btn-success" 
+                                                    t-if="record.state.raw_value == 'brouillon'">
+                                                Valider
+                                            </button>
+                                            <button name="action_delivrer" type="object" class="btn btn-sm btn-primary" 
+                                                    t-if="record.state.raw_value == 'validee'">
+                                                Délivrer
+                                            </button>
+                                            <button name="action_renouveler" type="object" class="btn btn-sm btn-info" 
+                                                    t-if="record.state.raw_value in ['delivree', 'terminee'] and record.renouvelable.raw_value">
+                                                Renouveler
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Vue Liste Prescription -->
+        <record id="view_prescription_tree" model="ir.ui.view">
+            <field name="name">clinique.prescription.tree</field>
+            <field name="model">clinique.prescription</field>
+            <field name="arch" type="xml">
+                <list decoration-muted="state=='annulee'" 
+                      decoration-success="state=='delivree'"
+                      decoration-warning="date_validite and date_validite &lt; current_date">
+                    <field name="name"/>
+                    <field name="date_prescription"/>
+                    <field name="patient_id"/>
+                    <field name="medecin_id"/>
+                    <field name="type_prescription"/>
+                    <field name="nombre_medicaments"/>
+                    <field name="cout_total_estime"/>
+                    <field name="date_validite"/>
+                    <field name="renouvelable" widget="boolean_toggle"/>
+                    <field name="state" widget="badge" 
+                           decoration-muted="state=='brouillon'"
+                           decoration-info="state=='validee'"
+                           decoration-success="state=='delivree'"
+                           decoration-primary="state=='terminee'"
+                           decoration-danger="state=='annulee'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Vue Formulaire Prescription -->
+        <record id="view_prescription_form" model="ir.ui.view">
+            <field name="name">clinique.prescription.form</field>
+            <field name="model">clinique.prescription</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_valider" type="object" string="Valider" class="btn-success" 
+                                invisible="state != 'brouillon'"/>
+                        <button name="action_delivrer" type="object" string="Délivrer" class="btn-primary" 
+                                invisible="state != 'validee'"/>
+                        <button name="action_terminer_traitement" type="object" string="Terminer traitement" class="btn-info" 
+                                invisible="state not in ['validee','delivree']"/>
+                        <button name="action_renouveler" type="object" string="Renouveler" class="btn-warning" 
+                                invisible="state not in ['delivree','terminee'] or renouvelable == False"/>
+                        <button name="action_annuler" type="object" string="Annuler" class="btn-secondary" 
+                                invisible="state not in ['brouillon','validee']"/>
+                        <button name="action_imprimer_ordonnance" type="object" string="Imprimer" class="btn-light"/>
+                        
+                        <field name="state" widget="statusbar" statusbar_visible="brouillon,validee,delivree,terminee"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_renouvellements" type="object" class="oe_stat_button" icon="fa-refresh"
+                                    invisible="renouvellement_ids == []">
+                                <field name="renouvellement_ids" widget="statinfo" string="Renouvellements"/>
+                            </button>
+                        </div>
+                        
+                        <div class="oe_title">
+                            <label for="name" class="oe_edit_only"/>
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+
+                        <group>
+                            <group string="Participants">
+                                <field name="patient_id" required="1" 
+                                       options="{'no_create': False, 'no_create_edit': True}"/>
+                                <field name="medecin_id" required="1"
+                                       options="{'no_create': False, 'no_create_edit': True}"/>
+                                <field name="consultation_id" readonly="1"/>
+                            </group>
+                            <group string="Informations générales">
+                                <field name="date_prescription" required="1"/>
+                                <field name="type_prescription" required="1"/>
+                                <field name="date_validite"/>
+                                <field name="duree_traitement_jours"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Médicaments" name="medicaments" invisible="type_prescription != 'medicaments'">>>
+                                <field name="medicament_ids" context="{'default_prescription_id': id}">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="medicament" required="1"/>
+                                        <field name="dosage"/>
+                                        <field name="forme"/>
+                                        <field name="posologie" required="1"/>
+                                        <field name="duree_jours"/>
+                                        <field name="quantite"/>
+                                        <field name="unite"/>
+                                        <field name="prix_unitaire"/>
+                                        <field name="prix_total" readonly="1"/>
+                                        <field name="urgent" widget="boolean_toggle"/>
+                                        <field name="generique_possible" widget="boolean_toggle"/>
+                                    </list>
+                                    <form>
+                                        <group>
+                                            <group string="Médicament">
+                                                <field name="medicament" required="1"/>
+                                                <field name="dosage"/>
+                                                <field name="forme"/>
+                                            </group>
+                                            <group string="Quantité">
+                                                <field name="quantite"/>
+                                                <field name="unite"/>
+                                                <field name="prix_unitaire"/>
+                                                <field name="prix_total" readonly="1"/>
+                                            </group>
+                                        </group>
+                                        
+                                        <group string="Posologie">
+                                            <field name="posologie" required="1" nolabel="1" placeholder="Comment prendre le médicament..."/>
+                                        </group>
+                                        
+                                        <group>
+                                            <group string="Durée et moments">
+                                                <field name="duree_jours"/>
+                                                <field name="moment_prise"/>
+                                                <field name="avec_repas"/>
+                                            </group>
+                                            <group string="Options">
+                                                <field name="urgent"/>
+                                                <field name="generique_possible"/>
+                                                <field name="taux_remboursement"/>
+                                            </group>
+                                        </group>
+                                        
+                                        <group string="Instructions particulières">
+                                            <field name="instructions" nolabel="1" placeholder="Instructions spécifiques..."/>
+                                        </group>
+                                    </form>
+                                </field>
+                                
+                                <group class="oe_subtotal_footer oe_right">
+                                    <field name="cout_total_estime" readonly="1"/>
+                                    <field name="montant_rembourse"/>
+                                    <field name="reste_a_charge" readonly="1"/>
+                                </group>
+                            </page>
+
+                            <page string="Instructions" name="instructions">
+                                <group>
+                                    <field name="instructions_generales" nolabel="1" placeholder="Instructions générales pour le patient..."/>
+                                    <field name="precautions" nolabel="1" placeholder="Précautions particulières..."/>
+                                    <field name="contre_indications" nolabel="1" placeholder="Contre-indications à surveiller..."/>
+                                </group>
+                            </page>
+
+                            <page string="Autres prescriptions" name="autres" invisible="type_prescription == 'medicaments'">>>
+                                <group>
+                                    <field name="examens_prescrits" nolabel="1" placeholder="Examens médicaux prescrits..." 
+                                           invisible="type_prescription not in ['examens', 'analyses', 'radio', 'mixte']"/>
+                                    <field name="soins_prescrits" nolabel="1" placeholder="Soins prescrits (kinésithérapie, soins infirmiers...)..." 
+                                           invisible="type_prescription not in ['kinesitherapie', 'soins', 'mixte']"/>
+                                </group>
+                            </page>
+
+                            <page string="Renouvellement" name="renouvellement">
+                                <group>
+                                    <group string="Renouvellement">
+                                        <field name="renouvelable"/>
+                                        <field name="nombre_renouvellements" invisible="renouvelable == False"/>
+                                        <field name="renouvellements_effectues" readonly="1" invisible="renouvelable == False"/>
+                                        <field name="ordonnance_origine_id" readonly="1"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page string="Délivrance" name="delivrance" invisible="state in ['brouillon', 'annulee']">>
+                                <group>
+                                    <group string="Pharmacie">
+                                        <field name="pharmacie"/>
+                                        <field name="pharmacien"/>
+                                        <field name="date_delivrance" readonly="1"/>
+                                    </group>
+                                    <group string="Suivi">
+                                        <field name="observance"/>
+                                        <field name="efficacite"/>
+                                    </group>
+                                </group>
+                                
+                                <group>
+                                    <field name="effets_secondaires" nolabel="1" placeholder="Effets secondaires signalés..."/>
+                                    <field name="notes_pharmacien" nolabel="1" placeholder="Notes du pharmacien..."/>
+                                    <field name="notes_patient" nolabel="1" placeholder="Retours du patient..."/>
+                                </group>
+                            </page>
+
+                            <page string="Informations" name="informations">
+                                <group>
+                                    <field name="date_creation" readonly="1"/>
+                                    <field name="created_by" readonly="1"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue Recherche Prescription -->
+        <record id="view_prescription_search" model="ir.ui.view">
+            <field name="name">clinique.prescription.search</field>
+            <field name="model">clinique.prescription</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="patient_id"/>
+                    <field name="medecin_id"/>
+                    <field name="medicament_ids" filter_domain="[('medicament_ids.medicament', 'ilike', self)]"/>
+                    
+                    <filter string="Aujourd'hui" name="aujourd_hui" 
+                            domain="[('date_prescription', '>=', context_today().strftime('%Y-%m-%d 00:00:00')), ('date_prescription', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                    <filter string="Cette semaine" name="cette_semaine" 
+                            domain="[('date_prescription', '>=', (context_today() + relativedelta(weeks=-1, day=1, weekday=0)).strftime('%Y-%m-%d 00:00:00')), ('date_prescription', '&lt;=', (context_today() + relativedelta(weekday=6)).strftime('%Y-%m-%d 23:59:59'))]"/>
+                    <filter string="Ce mois" name="ce_mois" 
+                            domain="[('date_prescription', '>=', context_today().strftime('%Y-%m-01 00:00:00')), ('date_prescription', '&lt;=', (context_today() + relativedelta(months=1, day=1, days=-1)).strftime('%Y-%m-%d 23:59:59'))]"/>
+                    
+                    <separator/>
+                    <filter string="Brouillons" name="brouillons" domain="[('state', '=', 'brouillon')]"/>
+                    <filter string="Validées" name="validees" domain="[('state', '=', 'validee')]"/>
+                    <filter string="Délivrées" name="delivrees" domain="[('state', '=', 'delivree')]"/>
+                    <filter string="Terminées" name="terminees" domain="[('state', '=', 'terminee')]"/>
+                    
+                    <separator/>
+                    <filter string="Expirées" name="expirees" 
+                            domain="[('date_validite', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter string="Renouvelables" name="renouvelables" domain="[('renouvelable', '=', True)]"/>
+                    
+                    <group expand="0" string="Grouper par">
+                        <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                        <filter string="Médecin" name="group_medecin" context="{'group_by': 'medecin_id'}"/>
+                        <filter string="Type" name="group_type" context="{'group_by': 'type_prescription'}"/>
+                        <filter string="Date" name="group_date" context="{'group_by': 'date_prescription:day'}"/>
+                        <filter string="Patient" name="group_patient" context="{'group_by': 'patient_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

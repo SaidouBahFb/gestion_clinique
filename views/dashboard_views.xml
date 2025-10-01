@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Action Dashboard -->
+        <record id="action_dashboard" model="ir.actions.act_window">
+            <field name="name"        <!-- Héritage pour ajouter l'action au menu dashboard -->
+        <record id="inherit_menu_dashboard" model="ir.ui.view">
+            <field name="name">dashboard.action</field>
+            <field name="model">ir.ui.menu</field>
+            <field name="inherit_id" ref="menu_dashboard"/>
+            <field name="arch" type="xml">
+                <xpath expr="." position="attributes">
+                    <attribute name="action">action_patients</attribute>
+                </xpath>
+            </field>
+        </record> bord</field>
+            <field name="res_model">clinique.patient</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="context">{}</field>
+            <field name="target">current</field>
+        </record>
+
+        <!-- Vue Dashboard principale -->
+        <record id="view_dashboard_kanban" model="ir.ui.view">
+            <field name="name">clinique.dashboard.view</field>
+            <field name="model">res.users</field>  <!-- On utilise res.users comme modèle temporaire -->
+            <field name="arch" type="xml">
+                <kanban class="oe_background_grey o_kanban_dashboard">
+                    <field name="name"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="container-fluid o_kanban_card_content">
+                                
+                                <!-- Titre du dashboard -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h2 class="text-center mb-4">
+                                            <i class="fa fa-heartbeat text-danger"/> Tableau de bord - Gestion Clinique
+                                        </h2>
+                                    </div>
+                                </div>
+
+                                <!-- Statistiques rapides -->
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="card border-primary">
+                                            <div class="card-body text-center">
+                                                <h3 class="text-primary">
+                                                    <i class="fa fa-users fa-2x"/>
+                                                </h3>
+                                                <h4 id="total_patients">-</h4>
+                                                <p class="text-muted">Patients totaux</p>
+                                                <button class="btn btn-sm btn-primary" onclick="openPatients()">
+                                                    Voir tous
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="card border-success">
+                                            <div class="card-body text-center">
+                                                <h3 class="text-success">
+                                                    <i class="fa fa-user-md fa-2x"/>
+                                                </h3>
+                                                <h4 id="total_medecins">-</h4>
+                                                <p class="text-muted">Médecins actifs</p>
+                                                <button class="btn btn-sm btn-success" onclick="openMedecins()">
+                                                    Voir tous
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="card border-warning">
+                                            <div class="card-body text-center">
+                                                <h3 class="text-warning">
+                                                    <i class="fa fa-calendar fa-2x"/>
+                                                </h3>
+                                                <h4 id="rdv_aujourd_hui">-</h4>
+                                                <p class="text-muted">RDV aujourd'hui</p>
+                                                <button class="btn btn-sm btn-warning" onclick="openRendezVousAujourdhui()">
+                                                    Planning
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="card border-info">
+                                            <div class="card-body text-center">
+                                                <h3 class="text-info">
+                                                    <i class="fa fa-stethoscope fa-2x"/>
+                                                </h3>
+                                                <h4 id="consultations_mois">-</h4>
+                                                <p class="text-muted">Consultations ce mois</p>
+                                                <button class="btn btn-sm btn-info" onclick="openConsultations()">
+                                                    Voir toutes
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Actions rapides -->
+                                <div class="row mt-4">
+                                    <div class="col-12">
+                                        <h4><i class="fa fa-flash"/> Actions rapides</h4>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <button class="btn btn-primary btn-block" onclick="nouveauPatient()">
+                                            <i class="fa fa-plus"/> Nouveau patient
+                                        </button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-success btn-block" onclick="nouveauRendezVous()">
+                                            <i class="fa fa-calendar-plus-o"/> Nouveau RDV
+                                        </button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-info btn-block" onclick="nouvelleConsultation()">
+                                            <i class="fa fa-stethoscope"/> Consultation
+                                        </button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-warning btn-block" onclick="nouvelleOrdonnance()">
+                                            <i class="fa fa-file-text-o"/> Ordonnance
+                                        </button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-secondary btn-block" onclick="planning()">
+                                            <i class="fa fa-calendar"/> Planning
+                                        </button>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-dark btn-block" onclick="rechercher()">
+                                            <i class="fa fa-search"/> Rechercher
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Alertes et notifications -->
+                                <div class="row mt-4">
+                                    <div class="col-md-6">
+                                        <div class="card border-danger">
+                                            <div class="card-header bg-danger text-white">
+                                                <h5><i class="fa fa-exclamation-triangle"/> Alertes</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div id="alertes_content">
+                                                    <p class="text-muted">Chargement des alertes...</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="card border-info">
+                                            <div class="card-header bg-info text-white">
+                                                <h5><i class="fa fa-bell"/> Notifications</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <div id="notifications_content">
+                                                    <p class="text-muted">Chargement des notifications...</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Graphiques et statistiques -->
+                                <div class="row mt-4">
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h5><i class="fa fa-chart-line"/> Consultations par jour (7 derniers jours)</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="chart_consultations" height="200"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h5><i class="fa fa-pie-chart"/> Répartition des spécialités</h5>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="chart_specialites" height="200"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Mettre à jour l'action du menu dashboard -->
+        <record id="menu_dashboard" model="ir.ui.view">
+            <field name="name">dashboard.action</field>
+            <field name="model">ir.ui.menu</field>
+            <field name="inherit_id" ref="menu_dashboard"/>
+            <field name="arch" type="xml">
+                <xpath expr="." position="attributes">
+                    <attribute name="action">action_dashboard</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Script JavaScript pour le dashboard -->
+        <template id="dashboard_assets" name="Dashboard Assets">
+            <script type="text/javascript">
+                <![CDATA[
+                
+                // Fonctions pour ouvrir les différentes vues
+                function openPatients() {
+                    window.location.href = '/web#action=' + 'gestion_clinique.action_patients';
+                }
+                
+                function openMedecins() {
+                    window.location.href = '/web#action=' + 'gestion_clinique.action_medecins';
+                }
+                
+                function openRendezVousAujourdhui() {
+                    window.location.href = '/web#action=' + 'gestion_clinique.action_rendezvous_aujourd_hui';
+                }
+                
+                function openConsultations() {
+                    window.location.href = '/web#action=' + 'gestion_clinique.action_consultations';
+                }
+                
+                // Fonctions pour créer de nouveaux enregistrements
+                function nouveauPatient() {
+                    window.location.href = '/web#model=clinique.patient&amp;view_type=form';
+                }
+                
+                function nouveauRendezVous() {
+                    window.location.href = '/web#model=clinique.rendezvous&amp;view_type=form';
+                }
+                
+                function nouvelleConsultation() {
+                    window.location.href = '/web#model=clinique.consultation&amp;view_type=form';
+                }
+                
+                function nouvelleOrdonnance() {
+                    window.location.href = '/web#model=clinique.prescription&amp;view_type=form';
+                }
+                
+                function planning() {
+                    window.location.href = '/web#action=' + 'gestion_clinique.action_rendezvous' + '&amp;view_type=calendar';
+                }
+                
+                function rechercher() {
+                    // Ouvrir une recherche globale
+                    window.location.href = '/web#action=' + 'gestion_clinique.action_patients';
+                }
+                
+                // Charger les statistiques au démarrage
+                document.addEventListener('DOMContentLoaded', function() {
+                    loadStatistics();
+                    loadAlertes();
+                    loadNotifications();
+                });
+                
+                function loadStatistics() {
+                    // Ces fonctions devront être implémentées côté serveur
+                    // Pour l'instant, on met des valeurs statiques
+                    document.getElementById('total_patients').innerText = '0';
+                    document.getElementById('total_medecins').innerText = '0';
+                    document.getElementById('rdv_aujourd_hui').innerText = '0';
+                    document.getElementById('consultations_mois').innerText = '0';
+                }
+                
+                function loadAlertes() {
+                    document.getElementById('alertes_content').innerHTML = 
+                        '<ul class="list-unstyled">' +
+                        '<li><i class="fa fa-exclamation text-warning"/> Aucune alerte pour le moment</li>' +
+                        '</ul>';
+                }
+                
+                function loadNotifications() {
+                    document.getElementById('notifications_content').innerHTML = 
+                        '<ul class="list-unstyled">' +
+                        '<li><i class="fa fa-info text-info"/> Bienvenue dans votre système de gestion de clinique</li>' +
+                        '</ul>';
+                }
+                
+                ]]>
+            </script>
+        </template>
+
+    </data>
+</odoo>

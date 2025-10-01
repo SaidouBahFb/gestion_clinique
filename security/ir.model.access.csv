@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_clinique_patient,access_clinique_patient,model_clinique_patient,base.group_user,1,1,1,1
+access_clinique_medecin,access_clinique_medecin,model_clinique_medecin,base.group_user,1,1,1,1
+access_clinique_rendezvous,access_clinique_rendezvous,model_clinique_rendezvous,base.group_user,1,1,1,1
+access_clinique_consultation,access_clinique_consultation,model_clinique_consultation,base.group_user,1,1,1,1
+access_clinique_prescription,access_clinique_prescription,model_clinique_prescription,base.group_user,1,1,1,1
+access_clinique_prescription_ligne,access_clinique_prescription_ligne,model_clinique_prescription_ligne,base.group_user,1,1,1,1

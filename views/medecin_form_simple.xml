@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue Form Simple pour Médecin (Création) -->
+        <record id="view_medecin_form_simple" model="ir.ui.view">
+            <field name="name">clinique.medecin.form.simple</field>
+            <field name="model">clinique.medecin</field>
+            <field name="priority">15</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="statut" widget="statusbar" statusbar_visible="actif,inactif"/>
+                    </header>
+                    <sheet>
+                        <field name="photo" widget="image" class="oe_avatar" options="{'preview_image': 'photo', 'size': [150, 150]}"/>
+                        
+                        <div class="oe_title">
+                            <h3>
+                                <field name="matricule_clinique" readonly="1"/>
+                            </h3>
+                        </div>
+
+                        <group>
+                            <group string="Informations personnelles" col="2">
+                                <field name="prenom" required="1"/>
+                                <field name="nom_famille" required="1"/>
+                                <field name="telephone" required="1"/>
+                                <field name="email" required="1"/>
+                                <field name="adresse"/>
+                            </group>
+                            <group string="Informations professionnelles" col="2">
+                                <field name="specialite_principale" required="1"/>
+                                <field name="numero_ordre" required="1"/>
+                                <field name="date_embauche" required="1"/>
+                                <field name="statut_emploi" required="1"/>
+                                <field name="tarif_consultation"/>
+                                <field name="disponible"/>
+                            </group>
+                        </group>
+
+                        <group string="Horaires de base">
+                            <group>
+                                <label for="horaire_lundi_debut" string="Lundi"/>
+                                <div class="o_row">
+                                    <field name="horaire_lundi_debut" widget="float_time"/>
+                                    <span> - </span>
+                                    <field name="horaire_lundi_fin" widget="float_time"/>
+                                </div>
+                                
+                                <label for="horaire_mardi_debut" string="Mardi"/>
+                                <div class="o_row">
+                                    <field name="horaire_mardi_debut" widget="float_time"/>
+                                    <span> - </span>
+                                    <field name="horaire_mardi_fin" widget="float_time"/>
+                                </div>
+                                
+                                <label for="horaire_mercredi_debut" string="Mercredi"/>
+                                <div class="o_row">
+                                    <field name="horaire_mercredi_debut" widget="float_time"/>
+                                    <span> - </span>
+                                    <field name="horaire_mercredi_fin" widget="float_time"/>
+                                </div>
+                            </group>
+                            <group>
+                                <label for="horaire_jeudi_debut" string="Jeudi"/>
+                                <div class="o_row">
+                                    <field name="horaire_jeudi_debut" widget="float_time"/>
+                                    <span> - </span>
+                                    <field name="horaire_jeudi_fin" widget="float_time"/>
+                                </div>
+                                
+                                <label for="horaire_vendredi_debut" string="Vendredi"/>
+                                <div class="o_row">
+                                    <field name="horaire_vendredi_debut" widget="float_time"/>
+                                    <span> - </span>
+                                    <field name="horaire_vendredi_fin" widget="float_time"/>
+                                </div>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

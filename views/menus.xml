@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- Menu principal Gestion Clinique -->
+        <menuitem id="menu_gestion_clinique_root"
+                  name="Gestion Clinique"
+                  sequence="10"
+                  web_icon="gestion_clinique,static/description/icon.png"/>
+
+        <!-- Sous-menu Patients -->
+        <menuitem id="menu_patients"
+                  name="Patients"
+                  parent="menu_gestion_clinique_root"
+                  sequence="10"/>
+
+        <!-- Sous-menu Médecins -->
+        <menuitem id="menu_medecins"
+                  name="Médecins"
+                  parent="menu_gestion_clinique_root"
+                  sequence="20"/>
+
+        <!-- Sous-menu Rendez-vous -->
+        <menuitem id="menu_rendezvous"
+                  name="Rendez-vous"
+                  parent="menu_gestion_clinique_root"
+                  sequence="30"/>
+
+        <!-- Sous-menu Consultations -->
+        <menuitem id="menu_consultations"
+                  name="Consultations"
+                  parent="menu_gestion_clinique_root"
+                  sequence="40"/>
+
+        <!-- Sous-menu Prescriptions -->
+        <menuitem id="menu_prescriptions"
+                  name="Prescriptions"
+                  parent="menu_gestion_clinique_root"
+                  sequence="50"/>
+
+        <!-- Actions pour Patients -->
+        <record id="action_patients" model="ir.actions.act_window">
+            <field name="name">Patients</field>
+            <field name="res_model">clinique.patient</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Créer votre premier patient
+                </p>
+                <p>
+                    Gérez tous vos patients avec leurs dossiers médicaux complets.
+                </p>
+            </field>
+        </record>
+
+        <!-- Sous-menu Tableau de bord -->
+        <menuitem id="menu_dashboard"
+                  name="Tableau de bord"
+                  parent="menu_gestion_clinique_root"
+                  action="action_patients"
+                  sequence="5"/>
+
+        <menuitem id="menu_patients_all"
+                  name="Tous les patients"
+                  parent="menu_patients"
+                  action="action_patients"
+                  sequence="10"/>
+
+        <!-- Actions pour Médecins -->
+        <record id="action_medecins" model="ir.actions.act_window">
+            <field name="name">Médecins</field>
+            <field name="res_model">clinique.medecin</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Ajouter votre premier médecin
+                </p>
+                <p>
+                    Gérez votre équipe médicale avec leurs spécialités et horaires.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_medecins_all"
+                  name="Tous les médecins"
+                  parent="menu_medecins"
+                  action="action_medecins"
+                  sequence="10"/>
+
+        <!-- Actions pour Rendez-vous -->
+        <record id="action_rendezvous" model="ir.actions.act_window">
+            <field name="name">Rendez-vous</field>
+            <field name="res_model">clinique.rendezvous</field>
+            <field name="view_mode">calendar,list,form,kanban</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Planifier votre premier rendez-vous
+                </p>
+                <p>
+                    Gérez la planification des consultations avec vos patients.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_rendezvous_all"
+                  name="Planning"
+                  parent="menu_rendezvous"
+                  action="action_rendezvous"
+                  sequence="10"/>
+
+        <!-- Actions pour Consultations -->
+        <record id="action_consultations" model="ir.actions.act_window">
+            <field name="name">Consultations</field>
+            <field name="res_model">clinique.consultation</field>
+            <field name="view_mode">list,form,kanban</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Créer votre première consultation
+                </p>
+                <p>
+                    Gérez les consultations et dossiers médicaux de vos patients.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_consultations_all"
+                  name="Toutes les consultations"
+                  parent="menu_consultations"
+                  action="action_consultations"
+                  sequence="10"/>
+
+        <!-- Actions pour Prescriptions -->
+        <record id="action_prescriptions" model="ir.actions.act_window">
+            <field name="name">Prescriptions</field>
+            <field name="res_model">clinique.prescription</field>
+            <field name="view_mode">list,form,kanban</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Créer votre première prescription
+                </p>
+                <p>
+                    Gérez les ordonnances et traitements de vos patients.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_prescriptions_all"
+                  name="Toutes les prescriptions"
+                  parent="menu_prescriptions"
+                  action="action_prescriptions"
+                  sequence="10"/>
+
+        <!-- Actions rapides -->
+        <record id="action_rendezvous_aujourd_hui" model="ir.actions.act_window">
+            <field name="name">Rendez-vous aujourd'hui</field>
+            <field name="res_model">clinique.rendezvous</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('date_heure', '>=', context_today().strftime('%Y-%m-%d 00:00:00')), ('date_heure', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]</field>
+            <field name="context">{}</field>
+        </record>
+
+        <menuitem id="menu_rendezvous_aujourd_hui"
+                  name="Aujourd'hui"
+                  parent="menu_rendezvous"
+                  action="action_rendezvous_aujourd_hui"
+                  sequence="5"/>
+
+        <record id="action_consultations_en_cours" model="ir.actions.act_window">
+            <field name="name">Consultations en cours</field>
+            <field name="res_model">clinique.consultation</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('state', '=', 'en_cours')]</field>
+            <field name="context">{}</field>
+        </record>
+
+        <menuitem id="menu_consultations_en_cours"
+                  name="En cours"
+                  parent="menu_consultations"
+                  action="action_consultations_en_cours"
+                  sequence="5"/>
+
+        <record id="action_prescriptions_validees" model="ir.actions.act_window">
+            <field name="name">Prescriptions validées</field>
+            <field name="res_model">clinique.prescription</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('state', 'in', ['validee', 'delivree'])]</field>
+            <field name="context">{}</field>
+        </record>
+
+        <menuitem id="menu_prescriptions_validees"
+                  name="Validées"
+                  parent="menu_prescriptions"
+                  action="action_prescriptions_validees"
+                  sequence="5"/>
+
+    </data>
+</odoo>

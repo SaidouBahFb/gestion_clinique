@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Vue Kanban Médecin -->
+        <record id="view_medecin_kanban" model="ir.ui.view">
+            <field name="name">clinique.medecin.kanban</field>
+            <field name="model">clinique.medecin</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="specialite_principale" class="o_kanban_mobile">
+                    <field name="id"/>
+                    <field name="prenom"/>
+                    <field name="nom_famille"/>
+                    <field name="matricule_clinique"/>
+                    <field name="specialite_principale"/>
+                    <field name="numero_ordre"/>
+                    <field name="telephone"/>
+                    <field name="email"/>
+                    <field name="statut"/>
+                    <field name="disponible"/>
+                    <field name="photo"/>
+                    <field name="nombre_patients"/>
+                    <field name="nombre_consultations_mois"/>
+                    <field name="tarif_consultation"/>
+                    <field name="currency_id"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click" style="border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); margin: 10px; background: #fff; border: 1px solid #e9ecef; overflow: hidden; width: 320px; min-height: 300px;">
+                                <!-- Header avec dégradé -->
+                                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px 20px 80px 20px; position: relative;">
+                                    <!-- Photo centrée qui dépasse -->
+                                    <div style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); width: 80px; height: 80px;">
+                                        <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 4px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.2); background: #f8f9fa;">
+                                            <img t-att-src="kanban_image('clinique.medecin', 'photo', record.id.raw_value)" 
+                                                 alt="Photo médecin" 
+                                                 style="width: 100%; height: 100%; object-fit: cover; display: block;"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Statut et disponibilité en haut à droite -->
+                                    <div style="position: absolute; top: 15px; right: 15px;">
+                                        <span t-if="record.statut.raw_value == 'actif'" 
+                                              style="background: rgba(255,255,255,0.9); color: #28a745; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-bottom: 4px; display: block;">
+                                            <i class="fa fa-check me-1"/>Actif
+                                        </span>
+                                        <span t-if="record.statut.raw_value == 'conge'" 
+                                              style="background: rgba(255,255,255,0.9); color: #ffc107; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-bottom: 4px; display: block;">
+                                            <i class="fa fa-calendar me-1"/>Congé
+                                        </span>
+                                        <span t-if="record.disponible.raw_value" 
+                                              style="background: rgba(40, 167, 69, 0.9); color: white; padding: 3px 6px; border-radius: 10px; font-size: 10px; font-weight: 600;">
+                                            <i class="fa fa-check me-1"/>Disponible
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Info de base dans le header -->
+                                    <div class="text-center" style="color: white;">
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 4px;">
+                                            <i class="fa fa-id-card me-1"/>
+                                            <field name="matricule_clinique"/>
+                                        </div>
+                                        <div style="font-size: 11px; opacity: 0.8;">
+                                            <field name="numero_ordre"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Corps de la carte -->
+                                <div style="padding: 50px 20px 20px 20px; text-align: center;">
+                                    <!-- Nom du médecin -->
+                                    <h5 style="color: #2c3e50; font-weight: 600; margin-bottom: 8px; font-size: 16px; line-height: 1.2;">
+                                        Dr. <field name="prenom"/> <field name="nom_famille"/>
+                                    </h5>
+                                    
+                                    <!-- Spécialité avec icône -->
+                                    <div style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; padding: 8px 12px; border-radius: 15px; margin-bottom: 15px; display: inline-block;">
+                                        <i class="fa fa-stethoscope me-2"/>
+                                        <span style="font-size: 13px; font-weight: 500;"><field name="specialite_principale"/></span>
+                                    </div>
+                                    
+                                    <!-- Contact -->
+                                    <div style="margin-bottom: 15px;">
+                                        <div style="color: #495057; font-size: 12px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <i class="fa fa-phone" style="color: #667eea; width: 14px; margin-right: 6px;"/>
+                                            <field name="telephone"/>
+                                        </div>
+                                        <div style="color: #495057; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <i class="fa fa-envelope" style="color: #667eea; width: 14px; margin-right: 6px;"/>
+                                            <field name="email"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Statistiques en bas -->
+                                    <div style="display: flex; justify-content: space-between; gap: 8px;">
+                                        <div style="flex: 1; background: linear-gradient(45deg, #28a745, #20c997); color: white; padding: 8px 4px; border-radius: 8px; text-align: center;">
+                                            <div style="font-size: 14px; font-weight: bold;"><field name="nombre_patients"/></div>
+                                            <div style="font-size: 9px; opacity: 0.9;">Patients</div>
+                                        </div>
+                                        <div style="flex: 1; background: linear-gradient(45deg, #17a2b8, #6f42c1); color: white; padding: 8px 4px; border-radius: 8px; text-align: center;">
+                                            <div style="font-size: 14px; font-weight: bold;"><field name="nombre_consultations_mois"/></div>
+                                            <div style="font-size: 9px; opacity: 0.9;">Ce mois</div>
+                                        </div>
+                                        <div t-if="record.tarif_consultation.raw_value" style="flex: 1; background: linear-gradient(45deg, #ffc107, #fd7e14); color: white; padding: 8px 4px; border-radius: 8px; text-align: center;">
+                                            <div style="font-size: 12px; font-weight: bold;">
+                                                <field name="tarif_consultation"/>€
+                                            </div>
+                                            <div style="font-size: 9px; opacity: 0.9;">Tarif</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Vue Liste Médecin -->
+        <record id="view_medecin_tree" model="ir.ui.view">
+            <field name="name">clinique.medecin.tree</field>
+            <field name="model">clinique.medecin</field>
+            <field name="arch" type="xml">
+                <list decoration-muted="statut=='inactif'" decoration-warning="statut=='conge'">
+                    <field name="matricule_clinique"/>
+                    <field name="prenom"/>
+                    <field name="nom_famille"/>
+                    <field name="specialite_principale"/>
+                    <field name="numero_ordre"/>
+                    <field name="telephone"/>
+                    <field name="email"/>
+                    <field name="statut_emploi"/>
+                    <field name="nombre_patients"/>
+                    <field name="tarif_consultation"/>
+                    <field name="disponible" widget="boolean_toggle"/>
+                    <field name="statut" widget="badge" 
+                           decoration-success="statut=='actif'"
+                           decoration-warning="statut=='conge'"
+                           decoration-muted="statut=='inactif'"
+                           decoration-danger="statut=='suspendu'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Vue Formulaire Médecin -->
+        <record id="view_medecin_form" model="ir.ui.view">
+            <field name="name">clinique.medecin.form</field>
+            <field name="model">clinique.medecin</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="statut" widget="statusbar" statusbar_visible="actif,conge,formation,suspendu,inactif"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_patients" type="object" class="oe_stat_button" icon="fa-users">
+                                <field name="nombre_patients" widget="statinfo" string="Patients"/>
+                            </button>
+                            <button name="action_view_consultations" type="object" class="oe_stat_button" icon="fa-stethoscope">
+                                <field name="nombre_consultations_mois" widget="statinfo" string="Consultations ce mois"/>
+                            </button>
+                            <button name="action_view_rendezvous" type="object" class="oe_stat_button" icon="fa-calendar">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value">
+                                        <field name="nombre_rendezvous" widget="integer"/>
+                                    </span>
+                                    <span class="o_stat_text">Rendez-vous</span>
+                                </div>
+                            </button>
+                        </div>
+                        
+                        <field name="photo" widget="image" class="oe_avatar"/>
+                        
+                        <div class="oe_title">
+                            <h3>
+                                <field name="matricule_clinique" readonly="1"/>
+                            </h3>
+                            <div class="o_row">
+                                <field name="disponible" widget="boolean_toggle"/>
+                                <label for="disponible" string="Disponible pour nouveaux patients"/>
+                            </div>
+                        </div>
+
+                        <group>
+                            <group string="Informations personnelles">
+                                <field name="prenom" required="1"/>
+                                <field name="nom_famille" required="1"/>
+                                <field name="date_naissance"/>
+                                <field name="age" readonly="1"/>
+                                <field name="sexe"/>
+                            </group>
+                            <group string="Contact">
+                                <field name="telephone" required="1"/>
+                                <field name="telephone_urgence"/>
+                                <field name="email" required="1"/>
+                                <field name="adresse"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Informations professionnelles" name="professionnel">
+                                <group>
+                                    <group string="Qualification">
+                                        <field name="numero_ordre" required="1"/>
+                                        <field name="specialite_principale" required="1"/>
+                                        <field name="specialites_secondaires"/>
+                                        <field name="statut_emploi" required="1"/>
+                                        <field name="date_embauche" required="1"/>
+                                    </group>
+                                    <group string="Tarification">
+                                        <field name="tarif_consultation"/>
+                                        <field name="tarif_visite_domicile"/>
+                                        <field name="currency_id"/>
+                                    </group>
+                                </group>
+                                
+                                <group string="Cabinet">
+                                    <field name="numero_cabinet"/>
+                                    <field name="equipements_disponibles"/>
+                                    <field name="langues"/>
+                                </group>
+                            </page>
+
+                            <page string="Formation et expérience" name="formation">
+                                <group>
+                                    <group string="Formation initiale">
+                                        <field name="diplomes"/>
+                                        <field name="universite"/>
+                                        <field name="annee_diplome"/>
+                                        <field name="date_debut_pratique"/>
+                                        <field name="experience_annees" readonly="1"/>
+                                    </group>
+                                    <group string="Formation continue">
+                                        <field name="formations_continues"/>
+                                        <field name="competences_particulieres"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page string="Horaires" name="horaires">
+                                <group string="Horaires de travail">
+                                    <group string="Lundi à Mercredi">
+                                        <label for="horaire_lundi_debut" string="Lundi"/>
+                                        <div class="o_row">
+                                            <field name="horaire_lundi_debut" widget="float_time"/>
+                                            <span> - </span>
+                                            <field name="horaire_lundi_fin" widget="float_time"/>
+                                        </div>
+                                        
+                                        <label for="horaire_mardi_debut" string="Mardi"/>
+                                        <div class="o_row">
+                                            <field name="horaire_mardi_debut" widget="float_time"/>
+                                            <span> - </span>
+                                            <field name="horaire_mardi_fin" widget="float_time"/>
+                                        </div>
+                                        
+                                        <label for="horaire_mercredi_debut" string="Mercredi"/>
+                                        <div class="o_row">
+                                            <field name="horaire_mercredi_debut" widget="float_time"/>
+                                            <span> - </span>
+                                            <field name="horaire_mercredi_fin" widget="float_time"/>
+                                        </div>
+                                    </group>
+                                    
+                                    <group string="Jeudi à Dimanche">
+                                        <label for="horaire_jeudi_debut" string="Jeudi"/>
+                                        <div class="o_row">
+                                            <field name="horaire_jeudi_debut" widget="float_time"/>
+                                            <span> - </span>
+                                            <field name="horaire_jeudi_fin" widget="float_time"/>
+                                        </div>
+                                        
+                                        <label for="horaire_vendredi_debut" string="Vendredi"/>
+                                        <div class="o_row">
+                                            <field name="horaire_vendredi_debut" widget="float_time"/>
+                                            <span> - </span>
+                                            <field name="horaire_vendredi_fin" widget="float_time"/>
+                                        </div>
+                                        
+                                        <label for="horaire_samedi_debut" string="Samedi"/>
+                                        <div class="o_row">
+                                            <field name="horaire_samedi_debut" widget="float_time"/>
+                                            <span> - </span>
+                                            <field name="horaire_samedi_fin" widget="float_time"/>
+                                        </div>
+                                        
+                                        <label for="horaire_dimanche_debut" string="Dimanche"/>
+                                        <div class="o_row">
+                                            <field name="horaire_dimanche_debut" widget="float_time"/>
+                                            <span> - </span>
+                                            <field name="horaire_dimanche_fin" widget="float_time"/>
+                                        </div>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page string="Notes" name="notes">
+                                <field name="notes_administration" placeholder="Notes administratives..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue Recherche Médecin -->
+        <record id="view_medecin_search" model="ir.ui.view">
+            <field name="name">clinique.medecin.search</field>
+            <field name="model">clinique.medecin</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="prenom" string="Nom ou Prénom" filter_domain="['|', ('prenom', 'ilike', self), ('nom_famille', 'ilike', self)]"/>
+                    <field name="nom_famille"/>
+                    <field name="matricule_clinique"/>
+                    <field name="numero_ordre"/>
+                    <field name="specialite_principale"/>
+                    <field name="telephone"/>
+                    <field name="email"/>
+                    
+                    <filter string="Actifs" name="actifs" domain="[('statut', '=', 'actif')]"/>
+                    <filter string="Disponibles" name="disponibles" domain="[('disponible', '=', True)]"/>
+                    <filter string="Temps plein" name="temps_plein" domain="[('statut_emploi', '=', 'plein_temps')]"/>
+                    <filter string="En congé" name="conge" domain="[('statut', '=', 'conge')]"/>
+                    
+                    <separator/>
+                    <filter string="Médecine générale" name="generaliste" domain="[('specialite_principale', '=', 'medecine_generale')]"/>
+                    <filter string="Spécialistes" name="specialistes" domain="[('specialite_principale', '!=', 'medecine_generale')]"/>
+                    
+                    <group expand="0" string="Grouper par">
+                        <filter string="Spécialité" name="group_specialite" context="{'group_by': 'specialite_principale'}"/>
+                        <filter string="Statut" name="group_statut" context="{'group_by': 'statut'}"/>
+                        <filter string="Statut emploi" name="group_emploi" context="{'group_by': 'statut_emploi'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

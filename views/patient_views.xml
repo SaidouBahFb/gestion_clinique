@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Vue Kanban Patient -->
+        <record id="view_patient_kanban" model="ir.ui.view">
+            <field name="name">clinique.patient.kanban</field>
+            <field name="model">clinique.patient</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="statut" class="o_kanban_mobile">
+                    <field name="id"/>
+                    <field name="prenom"/>
+                    <field name="nom_famille"/>
+                    <field name="numero_dossier"/>
+                    <field name="age"/>
+                    <field name="sexe"/>
+                    <field name="telephone"/>
+                    <field name="email"/>
+                    <field name="medecin_traitant_id"/>
+                    <field name="statut"/>
+                    <field name="photo"/>
+                    <field name="nombre_consultations"/>
+                    <field name="derniere_consultation"/>
+                    <field name="groupe_sanguin"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_card oe_kanban_global_click" style="border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); margin: 10px; background: #fff; border: 1px solid #e9ecef; overflow: hidden; width: 320px; min-height: 280px;">
+                                <!-- Header avec dégradé -->
+                                <div style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); padding: 20px 20px 80px 20px; position: relative;">
+                                    <!-- Photo centrée qui dépasse -->
+                                    <div style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); width: 80px; height: 80px;">
+                                        <div style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 4px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.2); background: #f8f9fa;">
+                                            <img t-att-src="kanban_image('clinique.patient', 'photo', record.id.raw_value)" 
+                                                 alt="Photo patient" 
+                                                 style="width: 100%; height: 100%; object-fit: cover; display: block;"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Statut en haut à droite -->
+                                    <div style="position: absolute; top: 15px; right: 15px;">
+                                        <span t-if="record.statut.raw_value == 'actif'" 
+                                              style="background: rgba(255,255,255,0.9); color: #28a745; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">
+                                            <i class="fa fa-check me-1"/>Actif
+                                        </span>
+                                        <span t-if="record.statut.raw_value == 'inactif'" 
+                                              style="background: rgba(255,255,255,0.9); color: #6c757d; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">
+                                            <i class="fa fa-pause me-1"/>Inactif
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Info de base dans le header -->
+                                    <div class="text-center" style="color: white;">
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 4px;">
+                                            <i class="fa fa-id-card me-1"/>
+                                            <field name="numero_dossier"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Corps de la carte -->
+                                <div style="padding: 50px 20px 20px 20px; text-align: center;">
+                                    <!-- Nom avec icône genre -->
+                                    <h5 style="color: #2c3e50; font-weight: 600; margin-bottom: 8px; font-size: 16px; line-height: 1.2;">
+                                        <field name="prenom"/> <field name="nom_famille"/>
+                                        <span t-if="record.sexe.raw_value == 'masculin'" 
+                                              style="color: #3498db; font-size: 14px; margin-left: 6px;">
+                                            <i class="fa fa-mars"/>
+                                        </span>
+                                        <span t-if="record.sexe.raw_value == 'feminin'" 
+                                              style="color: #e74c3c; font-size: 14px; margin-left: 6px;">
+                                            <i class="fa fa-venus"/>
+                                        </span>
+                                    </h5>
+                                    
+                                    <!-- Âge -->
+                                    <p style="color: #7f8c8d; font-size: 13px; margin-bottom: 15px;">
+                                        <field name="age"/> ans
+                                    </p>
+                                    
+                                    <!-- Contact -->
+                                    <div style="margin-bottom: 15px;">
+                                        <div t-if="record.telephone.raw_value" style="color: #495057; font-size: 12px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <i class="fa fa-phone" style="color: #74b9ff; width: 14px; margin-right: 6px;"/>
+                                            <field name="telephone"/>
+                                        </div>
+                                        <div t-if="record.email.raw_value" style="color: #495057; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <i class="fa fa-envelope" style="color: #74b9ff; width: 14px; margin-right: 6px;"/>
+                                            <field name="email"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Médecin traitant -->
+                                    <div t-if="record.medecin_traitant_id.raw_value" style="background: linear-gradient(45deg, #74b9ff, #0984e3); color: white; padding: 8px; border-radius: 8px; margin-bottom: 15px;">
+                                        <div style="font-size: 10px; opacity: 0.9; margin-bottom: 2px;">Médecin traitant</div>
+                                        <div style="font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <i class="fa fa-user-md me-1"/>
+                                            <field name="medecin_traitant_id"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Statistiques en bas -->
+                                    <div style="display: flex; justify-content: space-between; gap: 8px;">
+                                        <div t-if="record.groupe_sanguin.raw_value" style="flex: 1; background: linear-gradient(45deg, #e17055, #d63031); color: white; padding: 8px 4px; border-radius: 8px; text-align: center;">
+                                            <div style="font-size: 12px; font-weight: bold;"><field name="groupe_sanguin"/></div>
+                                            <div style="font-size: 9px; opacity: 0.9;">Groupe</div>
+                                        </div>
+                                        <div style="flex: 1; background: linear-gradient(45deg, #00b894, #00cec9); color: white; padding: 8px 4px; border-radius: 8px; text-align: center;">
+                                            <div style="font-size: 12px; font-weight: bold;"><field name="nombre_consultations"/></div>
+                                            <div style="font-size: 9px; opacity: 0.9;">Consultations</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Vue Liste Patient -->
+        <record id="view_patient_tree" model="ir.ui.view">
+            <field name="name">clinique.patient.tree</field>
+            <field name="model">clinique.patient</field>
+            <field name="arch" type="xml">
+                <list decoration-muted="statut=='inactif'" decoration-danger="statut=='decede'">
+                    <field name="numero_dossier"/>
+                    <field name="prenom"/>
+                    <field name="nom_famille"/>
+                    <field name="age"/>
+                    <field name="sexe"/>
+                    <field name="telephone"/>
+                    <field name="email"/>
+                    <field name="medecin_traitant_id"/>
+                    <field name="nombre_consultations"/>
+                    <field name="derniere_consultation"/>
+                    <field name="statut" widget="badge" 
+                           decoration-success="statut=='actif'"
+                           decoration-muted="statut=='inactif'"
+                           decoration-danger="statut=='decede'"
+                           decoration-warning="statut=='transfere'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Vue Formulaire Patient -->
+        <record id="view_patient_form" model="ir.ui.view">
+            <field name="name">clinique.patient.form</field>
+            <field name="model">clinique.patient</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="statut" widget="statusbar" statusbar_visible="actif,inactif,transfere,decede"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_consultations" type="object" class="oe_stat_button" icon="fa-stethoscope">
+                                <field name="nombre_consultations" widget="statinfo" string="Consultations"/>
+                            </button>
+                            <button name="action_view_rendezvous" type="object" class="oe_stat_button" icon="fa-calendar">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value">
+                                        <field name="nombre_rendezvous" widget="integer"/>
+                                    </span>
+                                    <span class="o_stat_text">Rendez-vous</span>
+                                </div>
+                            </button>
+                            <button name="action_view_prescriptions" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value">
+                                        <field name="nombre_prescriptions" widget="integer"/>
+                                    </span>
+                                    <span class="o_stat_text">Prescriptions</span>
+                                </div>
+                            </button>
+                        </div>
+                        
+                        <field name="photo" widget="image" class="oe_avatar"/>
+                        
+                        <div class="oe_title">
+                            <h3>
+                                <field name="numero_dossier" readonly="1"/>
+                            </h3>
+                        </div>
+
+                        <group>
+                            <group string="Informations personnelles">
+                                <field name="prenom" required="1"/>
+                                <field name="nom_famille" required="1"/>
+                                <field name="date_naissance" required="1"/>
+                                <field name="age" readonly="1"/>
+                                <field name="lieu_naissance"/>
+                                <field name="sexe" required="1"/>
+                                <field name="situation_familiale"/>
+                            </group>
+                            <group string="Contact">
+                                <field name="telephone" required="1"/>
+                                <field name="telephone_2"/>
+                                <field name="email"/>
+                                <field name="adresse" required="1"/>
+                                <field name="ville"/>
+                                <field name="code_postal"/>
+                                <field name="pays"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Informations médicales" name="medical">
+                                <group>
+                                    <group string="Informations de base">
+                                        <field name="groupe_sanguin"/>
+                                        <field name="medecin_traitant_id"/>
+                                    </group>
+                                    <group string="Assurance">
+                                        <field name="assurance_nom"/>
+                                        <field name="assurance_numero"/>
+                                        <field name="assurance_validite"/>
+                                    </group>
+                                </group>
+                                
+                                <group string="Antécédents et allergies">
+                                    <field name="allergies" nolabel="1" placeholder="Allergies connues..."/>
+                                    <field name="maladies_chroniques" nolabel="1" placeholder="Maladies chroniques..."/>
+                                    <field name="antecedents_medicaux" nolabel="1" placeholder="Antécédents médicaux..."/>
+                                    <field name="antecedents_chirurgicaux" nolabel="1" placeholder="Antécédents chirurgicaux..."/>
+                                    <field name="antecedents_familiaux" nolabel="1" placeholder="Antécédents familiaux..."/>
+                                    <field name="medications_actuelles" nolabel="1" placeholder="Médicaments actuels..."/>
+                                </group>
+                            </page>
+
+                            <page string="Contact d'urgence" name="urgence">
+                                <group>
+                                    <field name="contact_urgence_nom"/>
+                                    <field name="contact_urgence_relation"/>
+                                    <field name="contact_urgence_telephone"/>
+                                </group>
+                            </page>
+
+                            <page string="Informations professionnelles" name="professionnel">
+                                <group>
+                                    <field name="profession"/>
+                                    <field name="employeur"/>
+                                </group>
+                            </page>
+
+                            <page string="Documents administratifs" name="documents">
+                                <group>
+                                    <field name="numero_cni"/>
+                                    <field name="numero_passeport"/>
+                                </group>
+                            </page>
+
+                            <page string="Notes" name="notes">
+                                <field name="notes_medicales" placeholder="Notes médicales générales..."/>
+                                <field name="observations" placeholder="Observations particulières..."/>
+                            </page>
+
+                            <page string="Historique" name="historique">
+                                <group>
+                                    <field name="date_creation_dossier" readonly="1"/>
+                                    <field name="derniere_consultation" readonly="1"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue Recherche Patient -->
+        <record id="view_patient_search" model="ir.ui.view">
+            <field name="name">clinique.patient.search</field>
+            <field name="model">clinique.patient</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="prenom" string="Nom ou Prénom" filter_domain="['|', ('prenom', 'ilike', self), ('nom_famille', 'ilike', self)]"/>
+                    <field name="nom_famille"/>
+                    <field name="numero_dossier"/>
+                    <field name="telephone"/>
+                    <field name="email"/>
+                    <field name="medecin_traitant_id"/>
+                    
+                    <filter string="Actifs" name="actifs" domain="[('statut', '=', 'actif')]"/>
+                    <filter string="Inactifs" name="inactifs" domain="[('statut', '=', 'inactif')]"/>
+                    <filter string="Hommes" name="hommes" domain="[('sexe', '=', 'masculin')]"/>
+                    <filter string="Femmes" name="femmes" domain="[('sexe', '=', 'feminin')]"/>
+                    
+                    <separator/>
+                    <filter string="Consultation récente" name="consultation_recente" 
+                            domain="[('derniere_consultation', '>=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                    <filter string="Aucune consultation" name="aucune_consultation" 
+                            domain="[('nombre_consultations', '=', 0)]"/>
+                    
+                    <group expand="0" string="Grouper par">
+                        <filter string="Statut" name="group_statut" context="{'group_by': 'statut'}"/>
+                        <filter string="Sexe" name="group_sexe" context="{'group_by': 'sexe'}"/>
+                        <filter string="Médecin traitant" name="group_medecin" context="{'group_by': 'medecin_traitant_id'}"/>
+                        <filter string="Groupe sanguin" name="group_sang" context="{'group_by': 'groupe_sanguin'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

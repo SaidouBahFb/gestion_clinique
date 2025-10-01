@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Vue Form Simple pour Patient (Création) -->
+        <record id="view_patient_form_simple" model="ir.ui.view">
+            <field name="name">clinique.patient.form.simple</field>
+            <field name="model">clinique.patient</field>
+            <field name="priority">15</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="statut" widget="statusbar" statusbar_visible="actif,inactif"/>
+                    </header>
+                    <sheet>
+                        <field name="photo" widget="image" class="oe_avatar" options="{'preview_image': 'photo', 'size': [150, 150]}"/>
+                        
+                        <div class="oe_title">
+                            <h3>
+                                <field name="numero_dossier" readonly="1"/>
+                            </h3>
+                        </div>
+
+                        <group>
+                            <group string="Informations personnelles" col="2">
+                                <field name="prenom" required="1"/>
+                                <field name="nom_famille" required="1"/>
+                                <field name="date_naissance" required="1"/>
+                                <field name="age" readonly="1"/>
+                                <field name="sexe" required="1"/>
+                                <field name="situation_familiale"/>
+                                <field name="lieu_naissance"/>
+                            </group>
+                            <group string="Contact" col="2">
+                                <field name="telephone" required="1"/>
+                                <field name="telephone_2"/>
+                                <field name="email"/>
+                                <field name="adresse" required="1"/>
+                                <field name="ville"/>
+                                <field name="code_postal"/>
+                                <field name="pays"/>
+                            </group>
+                        </group>
+
+                        <group>
+                            <group string="Informations médicales" col="2">
+                                <field name="groupe_sanguin"/>
+                                <field name="medecin_traitant_id"/>
+                                <field name="contact_urgence_nom"/>
+                                <field name="contact_urgence_telephone"/>
+                                <field name="allergies"/>
+                                <field name="antecedents_medicaux"/>
+                            </group>
+                            <group string="Assurance et paiement" col="2">
+                                <field name="numero_cni"/>
+                                <field name="assurance_nom"/>
+                                <field name="assurance_numero"/>
+                                <field name="profession"/>
+                                <field name="employeur"/>
+                            </group>
+                        </group>
+
+                        <group string="Notes">
+                            <field name="notes_medicales" placeholder="Notes médicales générales..." nolabel="1"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

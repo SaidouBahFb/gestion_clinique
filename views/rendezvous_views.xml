@@ -2,6 +2,40 @@
 <odoo>
     <data>
 
+        <!-- Vue Formulaire Simple Rendez-vous (Priorité élevée) -->
+        <record id="view_rendezvous_form_simple_priority" model="ir.ui.view">
+            <field name="name">clinique.rendezvous.form.simple.priority</field>
+            <field name="model">clinique.rendezvous</field>
+            <field name="priority">1</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <div class="oe_title">
+                            <h3>
+                                <span>Nouveau Rendez-vous</span>
+                            </h3>
+                        </div>
+
+                        <group>
+                            <group string="Informations principales">
+                                <field name="patient_id" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="medecin_id" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="date_heure" required="1"/>
+                                <field name="duree"/>
+                                <field name="type_rendezvous" required="1"/>
+                            </group>
+                            <group string="Détails">
+                                <field name="priorite"/>
+                                <field name="motif"/>
+                                <field name="notes"/>
+                                <field name="state"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
         <!-- Vue Calendrier Rendez-vous -->
         <record id="view_rendezvous_calendar" model="ir.ui.view">
             <field name="name">clinique.rendezvous.calendar</field>
@@ -223,11 +257,6 @@
                             </page>
                         </notebook>
                     </sheet>
-                    <div class="oe_chatter">
-                        <field name="message_follower_ids"/>
-                        <field name="activity_ids"/>
-                        <field name="message_ids"/>
-                    </div>
                 </form>
             </field>
         </record>

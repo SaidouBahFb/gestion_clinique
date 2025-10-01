@@ -152,7 +152,7 @@ class Prescription(models.Model):
     currency_id = fields.Many2one(
         'res.currency',
         string='Devise',
-        default=lambda self: self.env.company.currency_id
+        default=lambda self: self._get_gnf_currency()
     )
     
     # Suivi du traitement
@@ -238,6 +238,14 @@ class Prescription(models.Model):
         compute='_compute_nombre_medicaments',
         store=True
     )
+    
+    def _get_gnf_currency(self):
+        """Récupère la devise Franc Guinéen (GNF)"""
+        gnf_currency = self.env['res.currency'].search([('name', '=', 'GNF')], limit=1)
+        if not gnf_currency:
+            # Si GNF n'existe pas, utiliser la devise de la société par défaut
+            return self.env.company.currency_id
+        return gnf_currency
     
     @api.depends('medicament_ids')
     def _compute_nombre_medicaments(self):

@@ -102,7 +102,7 @@
                                         </div>
                                         <div t-if="record.tarif_consultation.raw_value" style="flex: 1; background: linear-gradient(45deg, #ffc107, #fd7e14); color: white; padding: 8px 4px; border-radius: 8px; text-align: center;">
                                             <div style="font-size: 12px; font-weight: bold;">
-                                                <field name="tarif_consultation"/>€
+                                                <field name="tarif_consultation"/> GNF
                                             </div>
                                             <div style="font-size: 9px; opacity: 0.9;">Tarif</div>
                                         </div>

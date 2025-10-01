@@ -7,7 +7,20 @@
             <field name="name">clinique.patient.kanban</field>
             <field name="model">clinique.patient</field>
             <field name="arch" type="xml">
-                <kanban default_group_by="statut" class="o_kanban_mobile">
+                <kanban class="o_kanban_mobile o_kanban_ungrouped o_kanban_small_column"
+                        create="true" 
+                        edit="true" 
+                        quick_create="false"
+                        records_draggable="false"
+                        sample="1">
+                    <style>
+                        .o_kanban_view.o_kanban_small_column .o_kanban_record {
+                            margin: 1px !important;
+                        }
+                        .o_kanban_view.o_kanban_small_column {
+                            padding: 2px !important;
+                        }
+                    </style>
                     <field name="id"/>
                     <field name="prenom"/>
                     <field name="nom_famille"/>
@@ -24,7 +37,7 @@
                     <field name="groupe_sanguin"/>
                     <templates>
                         <t t-name="kanban-box">
-                            <div class="oe_kanban_card oe_kanban_global_click" style="border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); margin: 10px; background: #fff; border: 1px solid #e9ecef; overflow: hidden; width: 320px; min-height: 280px;">
+                            <div class="oe_kanban_card oe_kanban_global_click" style="border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: 1px; background: #fff; border: 1px solid #e9ecef; overflow: hidden; width: 280px; min-height: 280px; display: inline-block; vertical-align: top;">
                                 <!-- Header avec dégradé -->
                                 <div style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); padding: 20px 20px 80px 20px; position: relative;">
                                     <!-- Photo centrée qui dépasse -->

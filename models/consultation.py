@@ -189,7 +189,7 @@ class Consultation(models.Model):
     currency_id = fields.Many2one(
         'res.currency',
         string='Devise',
-        default=lambda self: self.env.company.currency_id
+        default=lambda self: self._get_gnf_currency()
     )
     
     mode_paiement = fields.Selection([
@@ -263,6 +263,14 @@ class Consultation(models.Model):
         store=True,
         help="Indice de Masse Corporelle"
     )
+    
+    def _get_gnf_currency(self):
+        """Récupère la devise Franc Guinéen (GNF)"""
+        gnf_currency = self.env['res.currency'].search([('name', '=', 'GNF')], limit=1)
+        if not gnf_currency:
+            # Si GNF n'existe pas, utiliser la devise de la société par défaut
+            return self.env.company.currency_id
+        return gnf_currency
     
     @api.depends('patient_id.date_naissance', 'date_consultation')
     def _compute_age_patient(self):

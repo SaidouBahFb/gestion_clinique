@@ -23,7 +23,6 @@
     'data': [
         'security/ir.model.access.csv',
         'data/sequences.xml',
-        'views/menus.xml',
         'views/patient_views.xml',
         'views/patient_form_simple.xml',
         'views/medecin_views.xml',
@@ -32,6 +31,10 @@
         'views/consultation_views.xml',
         'views/prescription_views.xml',
         'views/dashboard_simple.xml',
+        'views/menus.xml',
+    ],
+    'demo': [
+        'data/demo_tarifs_gnf.xml',
     ],
     'installable': True,
     'application': True,

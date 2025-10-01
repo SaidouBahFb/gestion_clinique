@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Exemples de tarifs médicaux en GNF pour la Guinée -->
+        
+        <!-- Médecin Généraliste -->
+        <record id="demo_medecin_generaliste_gnf" model="clinique.medecin">
+            <field name="prenom">Dr. Mamadou</field>
+            <field name="nom_famille">DIALLO</field>
+            <field name="numero_ordre">GMD001</field>
+            <field name="specialite_principale">medecine_generale</field>
+            <field name="telephone">+224 622 11 22 33</field>
+            <field name="email">dr.mamadou.diallo@clinique.gn</field>
+            <field name="tarif_consultation">50000</field>
+            <field name="tarif_visite_domicile">80000</field>
+            <field name="statut">actif</field>
+        </record>
+        
+        <!-- Cardiologue -->
+        <record id="demo_cardiologue_gnf" model="clinique.medecin">
+            <field name="prenom">Dr. Aissatou</field>
+            <field name="nom_famille">BAH</field>
+            <field name="numero_ordre">CAR002</field>
+            <field name="specialite_principale">cardiologie</field>
+            <field name="telephone">+224 666 44 55 66</field>
+            <field name="email">dr.aissatou.bah@clinique.gn</field>
+            <field name="tarif_consultation">100000</field>
+            <field name="tarif_visite_domicile">150000</field>
+            <field name="statut">actif</field>
+        </record>
+        
+        <!-- Pédiatre -->
+        <record id="demo_pediatre_gnf" model="clinique.medecin">
+            <field name="prenom">Dr. Fatoumata</field>
+            <field name="nom_famille">SYLLA</field>
+            <field name="numero_ordre">PED003</field>
+            <field name="specialite_principale">pediatrie</field>
+            <field name="telephone">+224 664 77 88 99</field>
+            <field name="email">dr.fatoumata.sylla@clinique.gn</field>
+            <field name="tarif_consultation">60000</field>
+            <field name="tarif_visite_domicile">90000</field>
+            <field name="statut">actif</field>
+        </record>
+    </data>
+</odoo>

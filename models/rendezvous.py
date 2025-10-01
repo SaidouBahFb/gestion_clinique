@@ -9,7 +9,7 @@ class RendezVous(models.Model):
     _description = "Rendez-vous médical"
     _order = 'date_heure desc'
     _rec_name = 'name'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    # _inherit = ['mail.thread', 'mail.activity.mixin']  # Temporairement désactivé pour simplifier
 
     # Informations principales
     name = fields.Char(

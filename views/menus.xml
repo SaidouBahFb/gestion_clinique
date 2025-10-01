@@ -105,11 +105,27 @@
             </field>
         </record>
 
+        <!-- Action directe pour créer un rendez-vous -->
+        <record id="action_rendezvous_create_direct" model="ir.actions.act_window">
+            <field name="name">Nouveau Rendez-vous</field>
+            <field name="res_model">clinique.rendezvous</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_rendezvous_form_simple_priority"/>
+            <field name="target">current</field>
+            <field name="context">{'default_state': 'planifie'}</field>
+        </record>
+
         <menuitem id="menu_rendezvous_all"
                   name="Planning"
                   parent="menu_rendezvous"
                   action="action_rendezvous"
                   sequence="10"/>
+
+        <menuitem id="menu_rendezvous_create"
+                  name="Nouveau RDV"
+                  parent="menu_rendezvous"
+                  action="action_rendezvous_create_direct"
+                  sequence="5"/>
 
         <!-- Actions pour Consultations -->
         <record id="action_consultations" model="ir.actions.act_window">

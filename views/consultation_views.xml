@@ -2,6 +2,63 @@
 <odoo>
     <data>
 
+        <!-- Vue Formulaire Simple Consultation (Priorité élevée) -->
+        <record id="view_consultation_form_simple_priority" model="ir.ui.view">
+            <field name="name">clinique.consultation.form.simple.priority</field>
+            <field name="model">clinique.consultation</field>
+            <field name="priority">1</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <div class="oe_title">
+                            <h3>
+                                <span>Nouvelle Consultation</span>
+                            </h3>
+                        </div>
+
+                        <group>
+                            <group string="Informations principales">
+                                <field name="patient_id" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="medecin_id" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="date_consultation" required="1"/>
+                                <field name="type_consultation"/>
+                                <field name="rendezvous_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                            </group>
+                            <group string="Examens physiques">
+                                <field name="temperature"/>
+                                <field name="tension_arterielle"/>
+                                <field name="poids"/>
+                                <field name="taille"/>
+                                <field name="imc" readonly="1"/>
+                            </group>
+                        </group>
+
+                        <group>
+                            <group string="Consultation">
+                                <field name="motif_consultation"/>
+                                <field name="symptomes_actuels"/>
+                                <field name="examen_physique"/>
+                                <field name="diagnostic_principal"/>
+                            </group>
+                            <group string="Facturation">
+                                <field name="tarif_consultation" readonly="1"/>
+                                <field name="montant_facture"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="facture_payee"/>
+                                <field name="mode_paiement"/>
+                            </group>
+                        </group>
+
+                        <group string="Traitement et suivi">
+                            <field name="traitement_prescrit"/>
+                            <field name="conseils_patient"/>
+                            <field name="prochain_rdv_recommande"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
         <!-- Vue Kanban Consultation -->
         <record id="view_consultation_kanban" model="ir.ui.view">
             <field name="name">clinique.consultation.kanban</field>
@@ -255,11 +312,6 @@
                             </page>
                         </notebook>
                     </sheet>
-                    <div class="oe_chatter">
-                        <field name="message_follower_ids"/>
-                        <field name="activity_ids"/>
-                        <field name="message_ids"/>
-                    </div>
                 </form>
             </field>
         </record>

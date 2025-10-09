@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
 from datetime import datetime
 
 class Consultation(models.Model):
@@ -8,7 +9,7 @@ class Consultation(models.Model):
     _description = "Consultation médicale"
     _order = 'date_consultation desc'
     _rec_name = 'name'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    # _inherit = ['mail.thread', 'mail.activity.mixin']  # Temporairement désactivé pour simplifier
 
     # Informations principales
     name = fields.Char(
